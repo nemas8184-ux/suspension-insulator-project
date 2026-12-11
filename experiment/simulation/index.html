@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation — Mapping Voltage Gradient Across a String of Suspension Insulators</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="sim-shell">
+    <div class="sim-banner">
+      <div>
+        <h2 class="sim-heading">Interactive 2D Simulation — Suspension Insulator Voltage Gradient</h2>
+        <p class="sim-sub">
+          Lumped-capacitance AC steady-state nodal model &bull; Adjust disc count, voltage, and capacitance ratio <em>K</em> = <em>C</em><sub>1</sub>/<em>C</em>
+        </p>
+      </div>
+      <span id="calc-status-pill" class="tag tag-green">Balanced (&Sigma;v&#x1D62; = V)</span>
+    </div>
+
+    <div class="sim-top-grid">
+      <!-- CONTROLS PANEL -->
+      <aside class="panel controls-panel" aria-label="Simulation Parameters">
+        <div class="panel-header">
+          <h3>Simulation Controls</h3>
+          <span class="tag tag-blue">Nodal Solver</span>
+        </div>
+
+        <!-- Number of Discs -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="disc-count-range">Number of Insulator Discs (<em>n</em>)</label>
+            <input
+              type="number"
+              id="disc-count-input"
+              class="num-input"
+              min="1"
+              max="15"
+              step="1"
+              value="5"
+              aria-label="Number of insulator discs"
+            />
+          </div>
+          <input type="range" id="disc-count-range" min="1" max="15" step="1" value="5" />
+          <div class="range-hints">
+            <span>1 (Single)</span>
+            <span>5 (132 kV typ.)</span>
+            <span>15 (EHV)</span>
+          </div>
+        </div>
+
+        <!-- Applied Voltage -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="voltage-range">Applied AC Voltage <em>V</em> (kV RMS)</label>
+            <input
+              type="number"
+              id="voltage-input"
+              class="num-input"
+              min="11"
+              max="440"
+              step="0.1"
+              value="76.2"
+              aria-label="Applied string voltage in kV"
+            />
+          </div>
+          <input type="range" id="voltage-range" min="11" max="440" step="0.1" value="76.2" />
+          <div class="preset-row" aria-label="Standard transmission phase voltage presets">
+            <button type="button" class="preset-btn" data-voltage="19.1" data-discs="3" title="33 kV Line-to-Line (33/√3 ≈ 19.1 kV)">33 kV Sys</button>
+            <button type="button" class="preset-btn" data-voltage="38.1" data-discs="4" title="66 kV Line-to-Line (66/√3 ≈ 38.1 kV)">66 kV Sys</button>
+            <button type="button" class="preset-btn active" data-voltage="76.2" data-discs="5" title="132 kV Line-to-Line (132/√3 ≈ 76.2 kV)">132 kV Sys</button>
+            <button type="button" class="preset-btn" data-voltage="127.0" data-discs="9" title="220 kV Line-to-Line (220/√3 ≈ 127.0 kV)">220 kV Sys</button>
+            <button type="button" class="preset-btn" data-voltage="230.9" data-discs="14" title="400 kV Line-to-Line (400/√3 ≈ 230.9 kV)">400 kV Sys</button>
+          </div>
+          <small class="help-text">
+            Suspension string supports phase-to-ground voltage (<em>V</em><sub>ph</sub> = <em>V</em><sub>L</sub> / &radic;3).
+          </small>
+        </div>
+
+        <!-- Shunt-to-Self Capacitance Ratio -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="ratio-range">Capacitance Ratio <em>K</em> = <em>C</em><sub>1</sub> / <em>C</em></label>
+            <input
+              type="number"
+              id="ratio-input"
+              class="num-input"
+              min="0"
+              max="0.5"
+              step="0.01"
+              value="0.12"
+              aria-label="Shunt to self capacitance ratio K"
+            />
+          </div>
+          <input type="range" id="ratio-range" min="0" max="0.5" step="0.01" value="0.12" />
+          <div class="preset-row">
+            <button type="button" class="ratio-preset-btn" data-ratio="0.00">0.00 (Ideal)</button>
+            <button type="button" class="ratio-preset-btn" data-ratio="0.10">0.10 (Low)</button>
+            <button type="button" class="ratio-preset-btn active" data-ratio="0.12">0.12 (Typical)</button>
+            <button type="button" class="ratio-preset-btn" data-ratio="0.25">0.25 (High)</button>
+          </div>
+          <small class="help-text">
+            <em>C</em><sub>1</sub> is stray capacitance from pin to tower; <em>C</em> is disc self-capacitance.
+          </small>
+        </div>
+
+        <!-- 2D Visual Settings -->
+        <div class="control-group visual-options">
+          <div class="option-row">
+            <label for="material-select">Insulator Material</label>
+            <select id="material-select">
+              <option value="ceramic" selected>Ceramic (Porcelain)</option>
+              <option value="glass">Toughened Glass</option>
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="heatmap-toggle" checked />
+            <span>Color-code discs by voltage stress</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="shunt-overlay-toggle" checked />
+            <span>Show stray capacitance (<em>C</em><sub>1</sub>) paths</span>
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button type="button" id="calculate-btn" class="btn btn-primary">Calculate</button>
+          <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+          <button type="button" id="compare-btn" class="btn btn-outline" aria-pressed="false">Compare</button>
+        </div>
+
+        <!-- Compare Baseline Controls -->
+        <div id="compare-controls" class="compare-box hidden">
+          <div class="compare-box-header">
+            <strong>Comparison Mode Active</strong>
+            <span class="tag tag-teal">Overlay ON</span>
+          </div>
+          <p class="compare-desc">
+            Comparing active non-uniform distribution against the ideal <strong>Uniform (<em>K</em> = 0)</strong> baseline. You can also pin a second scenario:
+          </p>
+          <div class="compare-actions">
+            <button type="button" id="pin-baseline-btn" class="btn btn-sm btn-secondary">Pin Current Case</button>
+            <button type="button" id="clear-baseline-btn" class="btn btn-sm btn-ghost hidden">Clear Pin</button>
+          </div>
+          <div id="pinned-label" class="pinned-status"></div>
+        </div>
+      </aside>
+
+      <!-- 2D INSULATOR SCHEMATIC DIAGRAM PANEL -->
+      <section class="panel schematic-panel" aria-label="2D Suspension Insulator Schematic Diagram">
+        <div class="panel-header">
+          <div>
+            <h3>2D Suspension Insulator Schematic</h3>
+            <p class="panel-sub">Vertical discs between tower cross-arm and HV conductor &bull; Hover or click any disc</p>
+          </div>
+          <span class="tag tag-blue" id="schematic-material-badge">Ceramic</span>
+        </div>
+
+        <div class="schematic-wrapper">
+          <div id="schematic-container" class="schematic-canvas-host">
+            <svg
+              id="insulator-2d-svg"
+              class="insulator-2d-svg"
+              viewBox="0 0 680 560"
+              role="img"
+              aria-label="2D schematic diagram of vertical suspension insulator discs showing voltage gradient"
+            ></svg>
+          </div>
+
+          <!-- Disc Inspector Bar -->
+          <div id="disc-inspector" class="disc-inspector-bar">
+            <div class="inspector-title" id="inspector-title">Hover or click any disc</div>
+            <div class="inspector-body" id="inspector-body">
+              Inspect individual disc potential, voltage drop, and stress percentage directly on the 2D schematic.
+            </div>
+          </div>
+        </div>
+
+        <!-- Color Scale Legend -->
+        <div class="heatmap-legend" aria-label="Voltage Stress Color Legend">
+          <span class="legend-label">Low Stress (Tower End)</span>
+          <div class="legend-gradient"></div>
+          <span class="legend-label">High Stress (Conductor End)</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ANALYTICS & 2D GRAPHS PANEL -->
+    <section class="panel analytics-panel" aria-label="Voltage Distribution Analytics">
+      <div class="panel-header">
+        <div>
+          <h3>Electrical Analysis &amp; 2D Graphs</h3>
+          <p class="panel-sub">Individual disc voltage distribution, cumulative node potential profile, and string efficiency</p>
+        </div>
+        <div class="unit-toggle" id="unit-toggle-group" aria-label="Voltage distribution unit">
+          <button type="button" class="unit-btn active" data-unit="kv">kV</button>
+          <button type="button" class="unit-btn" data-unit="pct">%</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">String Efficiency (&eta;)</span>
+          <strong class="kpi-value" id="kpi-efficiency">--</strong>
+          <span class="kpi-meta" id="kpi-efficiency-note">Ideal = 100%</span>
+        </div>
+        <div class="kpi-card kpi-alert">
+          <span class="kpi-label">Max Disc Voltage (<em>v</em><sub>n</sub>)</span>
+          <strong class="kpi-value" id="kpi-vmax">--</strong>
+          <span class="kpi-meta" id="kpi-vmax-pct">--</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Min Disc Voltage (<em>v</em><sub>1</sub>)</span>
+          <strong class="kpi-value" id="kpi-vmin">--</strong>
+          <span class="kpi-meta" id="kpi-vmin-pct">--</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Voltage Sum Check</span>
+          <strong class="kpi-value" id="kpi-sum">--</strong>
+          <span class="kpi-meta" id="kpi-ratio-stress">Stress Ratio: --</span>
+        </div>
+      </div>
+
+      <!-- Compare Summary Strip -->
+      <div id="compare-summary" class="compare-summary hidden" aria-live="polite"></div>
+
+      <!-- Dual 2D Graph Grid -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h4>2D Voltage Distribution Graph (Per Disc)</h4>
+            <span class="chart-badge">Actual vs Uniform</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="voltage-dist-chart" aria-label="2D disc voltage distribution graph"></canvas>
+          </div>
+          <p class="chart-caption" id="dist-chart-caption">
+            Compares voltage across each disc (Disc 1 to <em>n</em>) against ideal uniform sharing (<em>V/n</em>).
+          </p>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h4>Cumulative Voltage Profile Graph (<em>V</em><sub>0</sub> &rarr; <em>V</em><sub>n</sub>)</h4>
+            <span class="chart-badge">Node Potentials</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="cumulative-profile-chart" aria-label="Cumulative node voltage profile graph"></canvas>
+          </div>
+          <p class="chart-caption" id="profile-chart-caption">
+            Cumulative junction potential to ground from Tower (<em>V</em><sub>0</sub> = 0) to Conductor (<em>V</em><sub>n</sub> = <em>V</em>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Parametric Efficiency Sensitivity Graph -->
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <h4>String Efficiency Sensitivity (&eta; vs Ratio <em>K</em> = <em>C</em><sub>1</sub>/<em>C</em>)</h4>
+          <span class="chart-badge" id="sweep-badge">n = 5 Discs</span>
+        </div>
+        <div class="chart-container chart-container-short">
+          <canvas id="efficiency-sweep-chart" aria-label="String efficiency sensitivity graph"></canvas>
+        </div>
+        <p class="chart-caption" id="sweep-chart-caption">
+          Shows how string efficiency &eta; decreases as stray capacitance ratio <em>K</em> increases from 0.00 to 0.50.
+        </p>
+      </div>
+    </section>
+
+    <!-- NUMERICAL RESULTS TABLE INSIDE SIMULATION -->
+    <section class="panel results-panel" aria-label="Disc-by-Disc Results Table">
+      <div class="panel-header">
+        <div>
+          <h3>Results Table (Disc-by-Disc Voltage Distribution)</h3>
+          <p class="panel-sub">Computed using KCL nodal analysis on the lumped-capacitance ladder network</p>
+        </div>
+        <button type="button" id="export-csv-btn" class="btn btn-sm btn-secondary">Export CSV</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Disc #</th>
+              <th>Position in String</th>
+              <th>Upper Node <em>V</em><sub>i&minus;1</sub> (kV)</th>
+              <th>Lower Node <em>V</em><sub>i</sub> (kV)</th>
+              <th>Disc Voltage <em>v</em><sub>i</sub> (kV)</th>
+              <th>Voltage Share (%)</th>
+              <th>Uniform Ref <em>V/n</em> (kV)</th>
+              <th>Deviation vs Uniform</th>
+              <th>Stress Level</th>
+            </tr>
+          </thead>
+          <tbody id="results-table-body"></tbody>
+          <tfoot id="results-table-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

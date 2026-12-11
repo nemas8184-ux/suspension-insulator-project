@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapping Voltage Gradient Across a String of Suspension Insulators | Virtual Labs</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js UMD for 2D Voltage Distribution & Cumulative Profile Graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- VIRTUAL LABS HEADER -->
+  <header class="vlab-header">
+    <div class="vlab-header-inner">
+      <div class="vlab-brand-group">
+        <!-- Virtual Labs Inspired Logo -->
+        <div class="vlab-logo-box" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="vlab-logo-svg">
+            <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#1f5ea8" stroke-width="3" />
+            <path d="M18 18 L32 46 L46 18" fill="none" stroke="#1f5ea8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="32" cy="18" r="4" fill="#f26522" />
+            <path d="M22 49 H42" stroke="#f26522" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="vlab-brand-text">
+          <div class="vlab-kicker">Virtual Labs &bull; High Voltage &amp; Power Systems Simulation</div>
+          <h1 class="vlab-title">Mapping Voltage Gradient Across a String of Suspension Insulators</h1>
+        </div>
+      </div>
+
+      <div class="vlab-header-meta">
+        <span class="vlab-badge">B.Tech Electrical Engineering</span>
+        <button type="button" class="vlab-quick-sim-btn" data-goto-section="simulation">Open Simulation</button>
+      </div>
+    </div>
+
+    <!-- Classic Virtual Labs Orange Horizontal Divider -->
+    <div class="vlab-orange-divider" aria-hidden="true"></div>
+
+    <!-- Breadcrumb Navigation Bar -->
+    <div class="vlab-breadcrumb-bar">
+      <div class="vlab-breadcrumb-inner">
+        <button
+          type="button"
+          id="sidebar-toggle-btn"
+          class="sidebar-toggle-btn"
+          aria-label="Toggle experiment navigation menu"
+          aria-expanded="false"
+        >
+          &#9776; Menu
+        </button>
+        <nav class="vlab-breadcrumb" aria-label="Breadcrumb">
+          <a href="#aim" data-goto-section="aim">Home</a>
+          <span class="crumb-sep">&rsaquo;</span>
+          <a href="#theory" data-goto-section="theory">Electrical Engineering</a>
+          <span class="crumb-sep">&rsaquo;</span>
+          <a href="#simulation" data-goto-section="simulation">Power Systems Lab</a>
+          <span class="crumb-sep">&rsaquo;</span>
+          <span class="crumb-experiment">Suspension Insulator Voltage Gradient</span>
+          <span class="crumb-sep">&rsaquo;</span>
+          <strong id="breadcrumb-active" class="crumb-current">Aim</strong>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Educational Notice Strip -->
+  <div class="disclaimer-bar" role="note">
+    <strong>Educational Simulation Notice:</strong>
+    All values are computed mathematically using an ideal lumped-capacitance AC steady-state nodal model. This is an interactive 2D educational simulation, not a physical high-voltage laboratory test.
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- MAIN VIRTUAL LAB WORKSPACE (LEFT SIDEBAR + RIGHT CONTENT AREA) -->
+  <div class="vlab-layout">
+    <!-- VERTICAL LEFT SIDEBAR -->
+    <aside id="vlab-sidebar" class="vlab-sidebar" aria-label="Experiment Sections">
+      <div class="sidebar-title">Experiment Modules</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="vlab-nav-btn active" data-section="aim">
+          <span class="nav-dot"></span> Aim
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="theory">
+          <span class="nav-dot"></span> Theory
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="pretest">
+          <span class="nav-dot"></span> Pretest
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="procedure">
+          <span class="nav-dot"></span> Procedure
+        </button>
+        <button type="button" class="vlab-nav-btn nav-highlight" data-section="simulation">
+          <span class="nav-dot"></span> Simulation
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="posttest">
+          <span class="nav-dot"></span> Posttest
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="results-table">
+          <span class="nav-dot"></span> Results Table
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="academic-report">
+          <span class="nav-dot"></span> Academic Report
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="verification">
+          <span class="nav-dot"></span> Verification
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="references">
+          <span class="nav-dot"></span> References
+        </button>
+        <button type="button" class="vlab-nav-btn" data-section="feedback">
+          <span class="nav-dot"></span> Feedback
+        </button>
+      </nav>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT AREA -->
+    <main class="vlab-content" id="vlab-main-content">
+
+      <!-- =================================================================
+           1. AIM SECTION
+           ================================================================= -->
+      <section id="section-aim" class="vlab-section active" aria-labelledby="heading-aim">
+        <div class="vlab-page-header">
+          <h2 id="heading-aim">Aim</h2>
+          <span class="vlab-pill">Experiment 01 &bull; Overhead Line Insulation</span>
+        </div>
+
+        <div class="vlab-card">
+          <h3>Objective of the Experiment</h3>
+          <p class="lead-text">
+            To map and analyze the <strong>non-uniform AC voltage distribution</strong> across a vertical string of suspension insulator discs in a high-voltage transmission line, determine individual disc potentials and string efficiency using a lumped-capacitance nodal model, and visualize voltage stress on an interactive <strong>2D schematic diagram</strong> and analytical graphs.
+          </p>
+
+          <div class="aim-grid">
+            <div class="aim-box">
+              <h4>Learning Outcomes</h4>
+              <ul class="academic-list">
+                <li>Understand why stray shunt capacitance (<em>C</em><sub>1</sub>) between metal fittings and the grounded tower causes unequal voltage sharing.</li>
+                <li>Verify that the insulator disc closest to the live phase conductor experiences the highest electrical stress.</li>
+                <li>Compute node potentials, disc voltages (in kV and %), and <strong>string efficiency (&eta;)</strong> for varying disc counts (<em>n</em>) and capacitance ratios (<em>K</em> = <em>C</em><sub>1</sub>/<em>C</em>).</li>
+                <li>Observe the ideal uniform distribution case when <em>K</em> = 0 (&eta; = 100%) and verify voltage conservation (&Sigma;<em>v</em><sub>i</sub> = <em>V</em>).</li>
+              </ul>
+            </div>
+
+            <div class="aim-box">
+              <h4>Virtual Apparatus &amp; Parameters</h4>
+              <ul class="academic-list">
+                <li><strong>2D Suspension String Schematic:</strong> Interactive 1 to 15 disc vertical schematic with grounded tower cross-arm, cap-and-pin units, stray capacitance paths, and HV conductor.</li>
+                <li><strong>AC Voltage Source:</strong> Adjustable phase-to-ground RMS string voltage (11 kV to 440 kV, with standard 33–400 kV system presets).</li>
+                <li><strong>Network Ratio Control:</strong> Variable shunt-to-self capacitance ratio <em>K</em> = <em>C</em><sub>1</sub>/<em>C</em> (0.00 to 0.50).</li>
+                <li><strong>Analytical Instruments:</strong> 2D voltage distribution graph, cumulative voltage profile graph, efficiency sensitivity curve, and tabular meter.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-footer-nav">
+            <span></span>
+            <div class="nav-btn-pair">
+              <button type="button" class="btn btn-outline" data-goto-section="simulation">Launch Simulation Directly</button>
+              <button type="button" class="btn btn-primary" data-goto-section="theory">Next: Theory &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           2. THEORY SECTION
+           ================================================================= -->
+      <section id="section-theory" class="vlab-section" aria-labelledby="heading-theory">
+        <div class="vlab-page-header">
+          <h2 id="heading-theory">Theory</h2>
+          <span class="vlab-pill">Lumped-Capacitance Nodal Model</span>
+        </div>
+
+        <div class="vlab-card">
+          <h3>Physical Phenomenon of Unequal Voltage Grading</h3>
+          <p>
+            A suspension insulator string consists of <em>n</em> identical porcelain or toughened glass units connected in series by galvanized steel cap-and-pin links. Under alternating current (AC), each disc acts primarily as a capacitor of <strong>self-capacitance (mutual capacitance) <em>C</em></strong> between its metal cap and pin.
+          </p>
+          <p>
+            If only self-capacitance existed, the same charging current would flow through every disc, dividing the applied phase-to-ground voltage <em>V</em> equally so each disc carries <em>V/n</em>. However, air acts as a dielectric between each intermediate metal pin and the nearby grounded steel tower, introducing a <strong>shunt (stray) capacitance <em>C</em><sub>1</sub></strong> at each junction.
+          </p>
+          <p>
+            Because shunt capacitive currents bypass upper discs and leak toward the tower, the current flowing through the discs increases step-by-step from the tower end (Disc 1) to the conductor end (Disc <em>n</em>). Consequently, the bottom-most disc adjacent to the live conductor sustains the largest voltage drop and governs dielectric puncture or flashover limits.
+          </p>
+
+          <div class="math-layout">
+            <div class="math-text">
+              <h3>Mathematical Formulation (Nodal KCL Analysis)</h3>
+              <ul class="academic-list">
+                <li><strong>Boundary Conditions:</strong> Top tower cross-arm is grounded (<em>V</em><sub>0</sub> = 0 kV); bottom clamp connects to the energized phase conductor (<em>V</em><sub>n</sub> = <em>V</em> kV RMS).</li>
+                <li><strong>Capacitance Ratio:</strong> Define <em>K</em> = <em>C</em><sub>1</sub> / <em>C</em> (typically 0.08 to 0.20 in overhead lines).</li>
+                <li><strong>Ideal Dry AC Assumption:</strong> Leakage resistance, corona, and direct pin-to-conductor capacitance are neglected.</li>
+              </ul>
+
+              <div class="formula-box">
+                <p>Applying KCL at intermediate junction node <em>i</em> &isin; {1, 2, &hellip;, <em>n</em>&minus;1}:</p>
+                <code>C(V<sub>i</sub> &minus; V<sub>i&minus;1</sub>) + C(V<sub>i</sub> &minus; V<sub>i+1</sub>) + C<sub>1</sub>(V<sub>i</sub> &minus; 0) = 0</code>
+                <p>Dividing by <em>C</em> and substituting <em>K</em> = <em>C</em><sub>1</sub>/<em>C</em> produces a tridiagonal linear system:</p>
+                <code>&minus;V<sub>i&minus;1</sub> + (2 + K)V<sub>i</sub> &minus; V<sub>i+1</sub> = 0</code>
+                <p>Disc voltage, voltage conservation, and string efficiency (&eta;):</p>
+                <code>v<sub>i</sub> = V<sub>i</sub> &minus; V<sub>i&minus;1</sub>, &nbsp;&nbsp; &Sigma;v<sub>i</sub> = V, &nbsp;&nbsp; &eta; = [V / (n &middot; v<sub>max</sub>)] &times; 100%</code>
+              </div>
+
+              <h4>Methods to Improve String Efficiency</h4>
+              <ul class="academic-list">
+                <li><strong>Longer Cross-Arms:</strong> Increases clearance to the tower leg, reducing stray capacitance <em>C</em><sub>1</sub> and lowering <em>K</em>.</li>
+                <li><strong>Grading / Guard Rings:</strong> Places a metallic ring around the bottom unit connected to the live line, introducing compensating capacitance that cancels shunt leakage current.</li>
+                <li><strong>Capacitance Grading:</strong> Uses discs of progressively larger self-capacitance <em>C</em> near the conductor end to reduce local reactance <em>X</em><sub>C</sub> = 1/&omega;<em>C</em>.</li>
+              </ul>
+            </div>
+
+            <!-- Inline SVG Lumped Capacitance Circuit Diagram -->
+            <figure class="circuit-diagram">
+              <svg viewBox="0 0 380 340" role="img" aria-label="Lumped capacitance equivalent circuit diagram of suspension insulator string">
+                <line x1="60" y1="24" x2="60" y2="290" stroke="#334155" stroke-width="3" />
+                <text x="20" y="18" font-size="11" font-weight="700" fill="#1e293b">Tower (Ground V&#x2080; = 0)</text>
+                <line x1="48" y1="290" x2="72" y2="290" stroke="#334155" stroke-width="2.5" />
+                <line x1="52" y1="296" x2="68" y2="296" stroke="#334155" stroke-width="2" />
+                <line x1="56" y1="302" x2="64" y2="302" stroke="#334155" stroke-width="1.5" />
+
+                <line x1="60" y1="40" x2="240" y2="40" stroke="#334155" stroke-width="2.5" />
+                <circle cx="240" cy="40" r="4.5" fill="#0f172a" />
+                <text x="252" y="44" font-size="11" font-weight="600" fill="#0f172a">Node 0 (V&#x2080; = 0)</text>
+
+                <line x1="240" y1="40" x2="240" y2="70" stroke="#1f5ea8" stroke-width="2" />
+                <line x1="224" y1="70" x2="256" y2="70" stroke="#1f5ea8" stroke-width="2.5" />
+                <line x1="224" y1="79" x2="256" y2="79" stroke="#1f5ea8" stroke-width="2.5" />
+                <line x1="240" y1="79" x2="240" y2="110" stroke="#1f5ea8" stroke-width="2" />
+                <text x="264" y="78" font-size="11" fill="#1f5ea8">C (Disc 1: v&#x2081;)</text>
+
+                <circle cx="240" cy="110" r="4.5" fill="#0f172a" />
+                <text x="252" y="114" font-size="11" font-weight="600" fill="#0f172a">Node 1 (V&#x2081;)</text>
+                <line x1="60" y1="110" x2="135" y2="110" stroke="#f26522" stroke-width="1.8" />
+                <line x1="135" y1="98" x2="135" y2="122" stroke="#f26522" stroke-width="2.5" />
+                <line x1="144" y1="98" x2="144" y2="122" stroke="#f26522" stroke-width="2.5" />
+                <line x1="144" y1="110" x2="240" y2="110" stroke="#f26522" stroke-width="1.8" />
+                <text x="128" y="92" font-size="11" fill="#c2410c">C&#x2081; = K&middot;C</text>
+
+                <line x1="240" y1="110" x2="240" y2="140" stroke="#1f5ea8" stroke-width="2" />
+                <line x1="224" y1="140" x2="256" y2="140" stroke="#1f5ea8" stroke-width="2.5" />
+                <line x1="224" y1="149" x2="256" y2="149" stroke="#1f5ea8" stroke-width="2.5" />
+                <line x1="240" y1="149" x2="240" y2="180" stroke="#1f5ea8" stroke-width="2" />
+                <text x="264" y="148" font-size="11" fill="#1f5ea8">C (Disc 2: v&#x2082;)</text>
+
+                <circle cx="240" cy="180" r="4.5" fill="#0f172a" />
+                <text x="252" y="184" font-size="11" font-weight="600" fill="#0f172a">Node 2 (V&#x2082;)</text>
+                <line x1="60" y1="180" x2="135" y2="180" stroke="#f26522" stroke-width="1.8" />
+                <line x1="135" y1="168" x2="135" y2="192" stroke="#f26522" stroke-width="2.5" />
+                <line x1="144" y1="168" x2="144" y2="192" stroke="#f26522" stroke-width="2.5" />
+                <line x1="144" y1="180" x2="240" y2="180" stroke="#f26522" stroke-width="1.8" />
+                <text x="128" y="163" font-size="11" fill="#c2410c">C&#x2081; = K&middot;C</text>
+
+                <line x1="240" y1="180" x2="240" y2="200" stroke="#1f5ea8" stroke-width="2" stroke-dasharray="3,3" />
+                <text x="234" y="217" font-size="16" font-weight="700" fill="#475569">&vellip;</text>
+                <line x1="240" y1="224" x2="240" y2="242" stroke="#1f5ea8" stroke-width="2" stroke-dasharray="3,3" />
+
+                <circle cx="240" cy="242" r="4.5" fill="#0f172a" />
+                <text x="252" y="246" font-size="11" font-weight="600" fill="#0f172a">Node n&minus;1 (V&#x2099;&#x208B;&#x2081;)</text>
+                <line x1="60" y1="242" x2="135" y2="242" stroke="#f26522" stroke-width="1.8" />
+                <line x1="135" y1="230" x2="135" y2="254" stroke="#f26522" stroke-width="2.5" />
+                <line x1="144" y1="230" x2="144" y2="254" stroke="#f26522" stroke-width="2.5" />
+                <line x1="144" y1="242" x2="240" y2="242" stroke="#f26522" stroke-width="1.8" />
+
+                <line x1="240" y1="242" x2="240" y2="268" stroke="#dc2626" stroke-width="2" />
+                <line x1="224" y1="268" x2="256" y2="268" stroke="#dc2626" stroke-width="2.5" />
+                <line x1="224" y1="277" x2="256" y2="277" stroke="#dc2626" stroke-width="2.5" />
+                <line x1="240" y1="277" x2="240" y2="306" stroke="#dc2626" stroke-width="2" />
+                <text x="264" y="276" font-size="11" font-weight="600" fill="#b91c1c">C (Disc n: v&#x2099; max)</text>
+
+                <circle cx="240" cy="306" r="5" fill="#dc2626" />
+                <line x1="190" y1="306" x2="360" y2="306" stroke="#dc2626" stroke-width="3" />
+                <text x="248" y="324" font-size="11" font-weight="700" fill="#b91c1c">HV Conductor (V&#x2099; = V)</text>
+              </svg>
+              <figcaption>Figure 1: Lumped-capacitance equivalent ladder network of an <em>n</em>-disc suspension insulator string.</figcaption>
+            </figure>
+          </div>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="aim">&larr; Previous: Aim</button>
+            <button type="button" class="btn btn-primary" data-goto-section="pretest">Next: Pretest &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. PRETEST SECTION
+           ================================================================= -->
+      <section id="section-pretest" class="vlab-section" aria-labelledby="heading-pretest">
+        <div class="vlab-page-header">
+          <h2 id="heading-pretest">Pretest</h2>
+          <span class="vlab-pill">Concept Readiness Quiz</span>
+        </div>
+
+        <div class="vlab-card">
+          <p class="lead-text">
+            Answer the following conceptual questions before running the virtual experiment to test your baseline understanding of suspension insulator strings.
+          </p>
+          <div id="pretest-container" class="quiz-list"></div>
+          <div class="quiz-actions">
+            <button type="button" id="pretest-submit-btn" class="btn btn-primary">Submit Pretest</button>
+            <button type="button" id="pretest-reset-btn" class="btn btn-secondary">Reset Quiz</button>
+          </div>
+          <div id="pretest-score-banner" class="quiz-score-banner hidden" aria-live="polite"></div>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="theory">&larr; Previous: Theory</button>
+            <button type="button" class="btn btn-primary" data-goto-section="procedure">Next: Procedure &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. PROCEDURE SECTION
+           ================================================================= -->
+      <section id="section-procedure" class="vlab-section" aria-labelledby="heading-procedure">
+        <div class="vlab-page-header">
+          <h2 id="heading-procedure">Procedure</h2>
+          <span class="vlab-pill">Step-by-Step Lab Guide</span>
+        </div>
+
+        <div class="vlab-card">
+          <h3>Experimental Steps</h3>
+          <p class="lead-text">
+            Follow this sequence in the <strong>Simulation</strong> module to observe uniform vs. non-uniform voltage distribution on the 2D schematic and graphs.
+          </p>
+
+          <ol class="procedure-steps">
+            <li>
+              <label class="step-check">
+                <input type="checkbox" class="proc-checkbox" />
+                <div>
+                  <strong>Step 1 — Baseline Configuration:</strong> Open the <strong>Simulation</strong> module. Confirm the default 132 kV transmission line configuration (<em>n</em> = 5 discs, phase-to-ground voltage <em>V</em> = 76.2 kV, capacitance ratio <em>K</em> = 0.12) and click <strong>Calculate</strong>.
+                </div>
+              </label>
+            </li>
+            <li>
+              <label class="step-check">
+                <input type="checkbox" class="proc-checkbox" />
+                <div>
+                  <strong>Step 2 — Inspect 2D Schematic &amp; Disc Voltages:</strong> Examine the vertical 2D insulator string between the grounded tower cross-arm and HV conductor. Hover or click any disc to inspect its upper/lower node potentials, voltage drop (kV), and stress percentage.
+                </div>
+              </label>
+            </li>
+            <li>
+              <label class="step-check">
+                <input type="checkbox" class="proc-checkbox" />
+                <div>
+                  <strong>Step 3 — Verify Ideal Uniform Case (<em>K</em> = 0):</strong> Select the <code>0.00 (Ideal)</code> preset for <em>K</em>. Observe that all discs turn uniform teal, each carries exactly <em>V/n</em> (15.24 kV or 20.00%), the cumulative potential curve becomes linear, and String Efficiency reaches <strong>100.00%</strong>.
+                </div>
+              </label>
+            </li>
+            <li>
+              <label class="step-check">
+                <input type="checkbox" class="proc-checkbox" />
+                <div>
+                  <strong>Step 4 — Compare Stray Capacitance Scenarios:</strong> Click <strong>Compare</strong>, set <em>K</em> = 0.10, click <strong>Pin Current Case</strong>, then raise <em>K</em> to 0.25. Inspect both the <strong>2D Voltage Distribution Graph</strong> and the <strong>Cumulative Voltage Profile Graph</strong> alongside the efficiency sensitivity curve.
+                </div>
+              </label>
+            </li>
+            <li>
+              <label class="step-check">
+                <input type="checkbox" class="proc-checkbox" />
+                <div>
+                  <strong>Step 5 — Vary Disc Count &amp; System Voltage:</strong> Test the 220 kV (<em>n</em> = 9) and 400 kV (<em>n</em> = 14) presets. Open <strong>Results Table</strong> to check voltage conservation (&Sigma;<em>v</em><sub>i</sub> = <em>V</em>) and export CSV observations, then run <strong>Verification</strong> and complete the <strong>Posttest</strong>.
+                </div>
+              </label>
+            </li>
+          </ol>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="pretest">&larr; Previous: Pretest</button>
+            <button type="button" class="btn btn-primary" data-goto-section="simulation">Proceed to Simulation &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. SIMULATION SECTION (2D SCHEMATIC + 2D VOLTAGE & CUMULATIVE GRAPHS)
+           ================================================================= -->
+      <section id="section-simulation" class="vlab-section" aria-labelledby="heading-simulation">
+        <div class="vlab-page-header">
+          <h2 id="heading-simulation">Simulation</h2>
+          <div class="vlab-header-actions">
+            <span id="calc-status-pill" class="tag tag-green">Balanced (&Sigma;v&#x1D62; = V)</span>
+            <button type="button" class="btn btn-sm btn-outline" data-goto-section="results-table">View Results Table &rarr;</button>
+          </div>
+        </div>
+
+        <div class="sim-top-grid">
+          <!-- CONTROLS PANEL -->
+          <aside class="panel controls-panel" aria-label="Simulation Parameters">
+            <div class="panel-header">
+              <h3>Simulation Controls</h3>
+              <span class="tag tag-blue">Nodal Solver</span>
+            </div>
+
+            <!-- Number of Discs -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="disc-count-range">Number of Insulator Discs (<em>n</em>)</label>
+                <input
+                  type="number"
+                  id="disc-count-input"
+                  class="num-input"
+                  min="1"
+                  max="15"
+                  step="1"
+                  value="5"
+                  aria-label="Number of insulator discs"
+                />
+              </div>
+              <input
+                type="range"
+                id="disc-count-range"
+                min="1"
+                max="15"
+                step="1"
+                value="5"
+              />
+              <div class="range-hints">
+                <span>1 (Single)</span>
+                <span>5 (132 kV typ.)</span>
+                <span>15 (EHV)</span>
+              </div>
+            </div>
+
+            <!-- Applied Voltage -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="voltage-range">Applied AC Voltage <em>V</em> (kV RMS)</label>
+                <input
+                  type="number"
+                  id="voltage-input"
+                  class="num-input"
+                  min="11"
+                  max="440"
+                  step="0.1"
+                  value="76.2"
+                  aria-label="Applied string voltage in kV"
+                />
+              </div>
+              <input
+                type="range"
+                id="voltage-range"
+                min="11"
+                max="440"
+                step="0.1"
+                value="76.2"
+              />
+              <div class="preset-row" aria-label="Standard transmission phase voltage presets">
+                <button type="button" class="preset-btn" data-voltage="19.1" data-discs="3" title="33 kV Line-to-Line (33/√3 ≈ 19.1 kV)">33 kV Sys</button>
+                <button type="button" class="preset-btn" data-voltage="38.1" data-discs="4" title="66 kV Line-to-Line (66/√3 ≈ 38.1 kV)">66 kV Sys</button>
+                <button type="button" class="preset-btn active" data-voltage="76.2" data-discs="5" title="132 kV Line-to-Line (132/√3 ≈ 76.2 kV)">132 kV Sys</button>
+                <button type="button" class="preset-btn" data-voltage="127.0" data-discs="9" title="220 kV Line-to-Line (220/√3 ≈ 127.0 kV)">220 kV Sys</button>
+                <button type="button" class="preset-btn" data-voltage="230.9" data-discs="14" title="400 kV Line-to-Line (400/√3 ≈ 230.9 kV)">400 kV Sys</button>
+              </div>
+              <small class="help-text">
+                Note: A suspension string experiences phase-to-ground voltage (<em>V</em><sub>ph</sub> = <em>V</em><sub>L</sub> / &radic;3).
+              </small>
+            </div>
+
+            <!-- Shunt-to-Self Capacitance Ratio -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="ratio-range">Capacitance Ratio <em>K</em> = <em>C</em><sub>1</sub> / <em>C</em></label>
+                <input
+                  type="number"
+                  id="ratio-input"
+                  class="num-input"
+                  min="0"
+                  max="0.5"
+                  step="0.01"
+                  value="0.12"
+                  aria-label="Shunt to self capacitance ratio K"
+                />
+              </div>
+              <input
+                type="range"
+                id="ratio-range"
+                min="0"
+                max="0.5"
+                step="0.01"
+                value="0.12"
+              />
+              <div class="preset-row">
+                <button type="button" class="ratio-preset-btn" data-ratio="0.00">0.00 (Ideal)</button>
+                <button type="button" class="ratio-preset-btn" data-ratio="0.10">0.10 (Low)</button>
+                <button type="button" class="ratio-preset-btn active" data-ratio="0.12">0.12 (Typical)</button>
+                <button type="button" class="ratio-preset-btn" data-ratio="0.25">0.25 (High)</button>
+              </div>
+              <small class="help-text">
+                <em>C</em><sub>1</sub> is stray capacitance from pin to tower; <em>C</em> is disc self-capacitance.
+              </small>
+            </div>
+
+            <!-- 2D Visual Settings -->
+            <div class="control-group visual-options">
+              <div class="option-row">
+                <label for="material-select">Insulator Material</label>
+                <select id="material-select">
+                  <option value="ceramic" selected>Ceramic (Porcelain)</option>
+                  <option value="glass">Toughened Glass</option>
+                </select>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="heatmap-toggle" checked />
+                <span>Color-code discs by voltage stress</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="shunt-overlay-toggle" checked />
+                <span>Show stray capacitance (<em>C</em><sub>1</sub>) paths</span>
+              </label>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+              <button type="button" id="calculate-btn" class="btn btn-primary">Calculate</button>
+              <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+              <button type="button" id="compare-btn" class="btn btn-outline" aria-pressed="false">Compare</button>
+            </div>
+
+            <!-- Compare Baseline Controls -->
+            <div id="compare-controls" class="compare-box hidden">
+              <div class="compare-box-header">
+                <strong>Comparison Mode Active</strong>
+                <span class="tag tag-teal">Overlay ON</span>
+              </div>
+              <p class="compare-desc">
+                Comparing active non-uniform distribution against the ideal <strong>Uniform (<em>K</em> = 0)</strong> baseline. You can also pin a second scenario:
+              </p>
+              <div class="compare-actions">
+                <button type="button" id="pin-baseline-btn" class="btn btn-sm btn-secondary">Pin Current Case</button>
+                <button type="button" id="clear-baseline-btn" class="btn btn-sm btn-ghost hidden">Clear Pin</button>
+              </div>
+              <div id="pinned-label" class="pinned-status"></div>
+            </div>
+          </aside>
+
+          <!-- 2D INSULATOR SCHEMATIC DIAGRAM PANEL -->
+          <section class="panel schematic-panel" aria-label="2D Suspension Insulator Schematic Diagram">
+            <div class="panel-header">
+              <div>
+                <h3>2D Suspension Insulator Schematic</h3>
+                <p class="panel-sub">Vertical string between tower cross-arm and HV conductor &bull; Hover or click any disc to inspect</p>
+              </div>
+              <span class="tag tag-blue" id="schematic-material-badge">Ceramic</span>
+            </div>
+
+            <div class="schematic-wrapper">
+              <div id="schematic-container" class="schematic-canvas-host">
+                <svg
+                  id="insulator-2d-svg"
+                  class="insulator-2d-svg"
+                  viewBox="0 0 680 560"
+                  role="img"
+                  aria-label="2D schematic diagram of vertical suspension insulator discs showing voltage gradient"
+                ></svg>
+              </div>
+
+              <!-- Disc Inspector Bar -->
+              <div id="disc-inspector" class="disc-inspector-bar">
+                <div class="inspector-title" id="inspector-title">Hover or click any disc</div>
+                <div class="inspector-body" id="inspector-body">
+                  Inspect individual disc potential, voltage drop, and stress percentage directly on the 2D schematic.
+                </div>
+              </div>
+            </div>
+
+            <!-- Color Scale Legend -->
+            <div class="heatmap-legend" aria-label="Voltage Stress Color Legend">
+              <span class="legend-label">Low Stress (Tower End)</span>
+              <div class="legend-gradient"></div>
+              <span class="legend-label">High Stress (Conductor End)</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- ANALYTICS & 2D GRAPHS PANEL -->
+        <section class="panel analytics-panel" aria-label="Voltage Distribution Analytics">
+          <div class="panel-header">
+            <div>
+              <h3>Electrical Analysis &amp; 2D Graphs</h3>
+              <p class="panel-sub">Individual disc voltage distribution, cumulative node potential profile, and string efficiency</p>
+            </div>
+            <div class="unit-toggle" id="unit-toggle-group" aria-label="Voltage distribution unit">
+              <button type="button" class="unit-btn active" data-unit="kv">kV</button>
+              <button type="button" class="unit-btn" data-unit="pct">%</button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">String Efficiency (&eta;)</span>
+              <strong class="kpi-value" id="kpi-efficiency">--</strong>
+              <span class="kpi-meta" id="kpi-efficiency-note">Ideal = 100%</span>
+            </div>
+            <div class="kpi-card kpi-alert">
+              <span class="kpi-label">Max Disc Voltage (<em>v</em><sub>n</sub>)</span>
+              <strong class="kpi-value" id="kpi-vmax">--</strong>
+              <span class="kpi-meta" id="kpi-vmax-pct">--</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Min Disc Voltage (<em>v</em><sub>1</sub>)</span>
+              <strong class="kpi-value" id="kpi-vmin">--</strong>
+              <span class="kpi-meta" id="kpi-vmin-pct">--</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Voltage Sum Check</span>
+              <strong class="kpi-value" id="kpi-sum">--</strong>
+              <span class="kpi-meta" id="kpi-ratio-stress">Stress Ratio: --</span>
+            </div>
+          </div>
+
+          <!-- Compare Summary Strip -->
+          <div id="compare-summary" class="compare-summary hidden" aria-live="polite"></div>
+
+          <!-- Dual 2D Graph Grid: Voltage Distribution + Cumulative Profile -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-card-head">
+                <h4>2D Voltage Distribution Graph (Per Disc)</h4>
+                <span class="chart-badge">Actual vs Uniform</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="voltage-dist-chart" aria-label="2D disc voltage distribution graph"></canvas>
+              </div>
+              <p class="chart-caption" id="dist-chart-caption">
+                Compares voltage across each disc (Disc 1 to <em>n</em>) against ideal uniform sharing (<em>V/n</em>).
+              </p>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-head">
+                <h4>Cumulative Voltage Profile Graph (<em>V</em><sub>0</sub> &rarr; <em>V</em><sub>n</sub>)</h4>
+                <span class="chart-badge">Node Potentials</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="cumulative-profile-chart" aria-label="Cumulative node voltage profile graph"></canvas>
+              </div>
+              <p class="chart-caption" id="profile-chart-caption">
+                Cumulative junction potential to ground from Tower (<em>V</em><sub>0</sub> = 0) to Conductor (<em>V</em><sub>n</sub> = <em>V</em>).
+              </p>
+            </div>
+          </div>
+
+          <!-- Parametric Efficiency Sensitivity Graph -->
+          <div class="chart-card chart-card-wide">
+            <div class="chart-card-head">
+              <h4>String Efficiency Sensitivity (&eta; vs Ratio <em>K</em> = <em>C</em><sub>1</sub>/<em>C</em>)</h4>
+              <span class="chart-badge" id="sweep-badge">n = 5 Discs</span>
+            </div>
+            <div class="chart-container chart-container-short">
+              <canvas id="efficiency-sweep-chart" aria-label="String efficiency sensitivity graph"></canvas>
+            </div>
+            <p class="chart-caption" id="sweep-chart-caption">
+              Shows how string efficiency &eta; decreases as stray capacitance ratio <em>K</em> increases from 0.00 to 0.50.
+            </p>
+          </div>
+        </section>
+      </section>
+
+      <!-- =================================================================
+           6. POSTTEST SECTION
+           ================================================================= -->
+      <section id="section-posttest" class="vlab-section" aria-labelledby="heading-posttest">
+        <div class="vlab-page-header">
+          <h2 id="heading-posttest">Posttest</h2>
+          <span class="vlab-pill">Outcome Assessment Quiz</span>
+        </div>
+
+        <div class="vlab-card">
+          <p class="lead-text">
+            Evaluate your understanding of the simulation results, parameter sensitivities, and string efficiency optimization.
+          </p>
+          <div id="posttest-container" class="quiz-list"></div>
+          <div class="quiz-actions">
+            <button type="button" id="posttest-submit-btn" class="btn btn-primary">Submit Posttest</button>
+            <button type="button" id="posttest-reset-btn" class="btn btn-secondary">Reset Quiz</button>
+          </div>
+          <div id="posttest-score-banner" class="quiz-score-banner hidden" aria-live="polite"></div>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="simulation">&larr; Back to Simulation</button>
+            <button type="button" class="btn btn-primary" data-goto-section="results-table">Next: Results Table &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           7. RESULTS TABLE SECTION
+           ================================================================= -->
+      <section id="section-results-table" class="vlab-section" aria-labelledby="heading-results-table">
+        <div class="vlab-page-header">
+          <h2 id="heading-results-table">Results Table</h2>
+          <div class="vlab-header-actions">
+            <button type="button" id="export-csv-btn" class="btn btn-sm btn-secondary">Export CSV</button>
+            <button type="button" class="btn btn-sm btn-outline" data-goto-section="simulation">Adjust Inputs in Simulation</button>
+          </div>
+        </div>
+
+        <div class="vlab-card">
+          <div id="results-param-strip" class="results-param-strip"></div>
+
+          <div class="table-responsive">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Disc #</th>
+                  <th>Position in String</th>
+                  <th>Upper Node <em>V</em><sub>i&minus;1</sub> (kV)</th>
+                  <th>Lower Node <em>V</em><sub>i</sub> (kV)</th>
+                  <th>Disc Voltage <em>v</em><sub>i</sub> (kV)</th>
+                  <th>Voltage Share (%)</th>
+                  <th>Uniform Ref <em>V/n</em> (kV)</th>
+                  <th>Deviation vs Uniform</th>
+                  <th>Stress Level</th>
+                </tr>
+              </thead>
+              <tbody id="results-table-body">
+                <!-- Populated dynamically by script.js -->
+              </tbody>
+              <tfoot id="results-table-foot">
+                <!-- Populated dynamically by script.js -->
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="posttest">&larr; Previous: Posttest</button>
+            <button type="button" class="btn btn-primary" data-goto-section="academic-report">Next: Academic Report &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           8. ACADEMIC REPORT SECTION
+           ================================================================= -->
+      <section id="section-academic-report" class="vlab-section" aria-labelledby="heading-report">
+        <div class="vlab-page-header">
+          <h2 id="heading-report">Academic Report</h2>
+          <span class="vlab-pill">B.Tech Mini Project Documentation</span>
+        </div>
+
+        <div class="theory-grid">
+          <article class="panel theory-card">
+            <h3>1. Introduction</h3>
+            <p>
+              Overhead high-voltage (HV) and extra-high-voltage (EHV) transmission lines rely on <strong>suspension insulator strings</strong> to mechanically support phase conductors from grounded steel towers while providing electrical isolation. A suspension string consists of multiple porcelain or toughened glass insulator discs connected in series using galvanized steel cap-and-pin hardware.
+            </p>
+            <p>
+              In an ideal world, an applied phase-to-ground voltage <em>V</em> across <em>n</em> identical discs would divide equally so each disc supports <em>V/n</em>. In practice, stray electrostatic capacitance between each intermediate metal pin and the grounded tower causes <strong>non-uniform voltage distribution</strong>, placing the highest electrical stress on the disc closest to the live conductor.
+            </p>
+          </article>
+
+          <article class="panel theory-card">
+            <h3>2. Project Objectives</h3>
+            <ul class="academic-list">
+              <li>Model an <em>n</em>-disc suspension insulator string using a physically consistent lumped-capacitance ladder network.</li>
+              <li>Solve junction node potentials (<em>V</em><sub>1</sub> &hellip; <em>V</em><sub><em>n</em>&minus;1</sub>) via Kirchhoff&rsquo;s Current Law (KCL) nodal analysis while strictly enforcing voltage conservation (&Sigma;<em>v</em><sub>i</sub> = <em>V</em>).</li>
+              <li>Visualize the voltage gradient interactively on a clear 2D suspension string schematic and dynamically plot distribution and cumulative profile graphs with Chart.js.</li>
+              <li>Quantify the impact of disc count (<em>n</em>), applied voltage (<em>V</em>), and shunt-to-self capacitance ratio (<em>K</em> = <em>C</em><sub>1</sub>/<em>C</em>) on string efficiency (&eta;).</li>
+            </ul>
+          </article>
+
+          <article class="panel theory-card">
+            <h3>3. Working Principle</h3>
+            <p>
+              Under alternating current (AC), each insulator disc behaves primarily as a dielectric capacitor of self-capacitance <em>C</em> between its metal cap and pin. Simultaneously, each intermediate metal fitting has a small air-dielectric stray (shunt) capacitance <em>C</em><sub>1</sub> to the nearby grounded tower structure.
+            </p>
+            <p>
+              Because shunt capacitive currents leak from each intermediate junction toward the tower, the charging current flowing through the discs increases progressively from the tower end (Disc 1) toward the conductor end (Disc <em>n</em>). Since all discs share equal self-capacitance <em>C</em> (and hence equal capacitive reactance <em>X</em><sub>C</sub> = 1/&omega;<em>C</em>), higher current in the lower discs produces a larger voltage drop (<em>v</em><sub>i</sub> = <em>I</em><sub>i</sub> &middot; <em>X</em><sub>C</sub>), creating a steep voltage gradient near the live line.
+            </p>
+          </article>
+
+          <article class="panel theory-card">
+            <h3>4. Engineering Applications</h3>
+            <ul class="academic-list">
+              <li><strong>HV/EHV Overhead Transmission Lines:</strong> Selecting adequate disc counts for 33 kV through 765 kV corridors to prevent flashover across the line-end disc.</li>
+              <li><strong>Grading &amp; Guard Rings:</strong> Demonstrates why metallic grading rings at the conductor end introduce compensating capacitance to the live line, equalizing stress and raising &eta;.</li>
+              <li><strong>Tower Cross-Arm Clearance Design:</strong> Increasing cross-arm length reduces stray capacitance <em>C</em><sub>1</sub> (lowering <em>K</em>) and directly improves string efficiency.</li>
+              <li><strong>Capacitance Grading:</strong> Selecting larger-capacitance units near the line end reduces local reactance 1/&omega;<em>C</em>, flattening the voltage gradient.</li>
+            </ul>
+          </article>
+
+          <article class="panel theory-card">
+            <h3>5. Results &amp; Discussion</h3>
+            <p>
+              When <em>K</em> = 0 (zero shunt capacitance), no current leaks to the tower, so every disc carries identical current and voltage (<em>v</em><sub>i</sub> = <em>V/n</em>, yielding &eta; = 100%). As <em>K</em> increases, the voltage gradient becomes sharply skewed toward the conductor end.
+            </p>
+            <div id="dynamic-discussion-box" class="discussion-callout">
+              <!-- Populated dynamically with current simulation metrics -->
+            </div>
+            <p>
+              Adding more discs lowers absolute kV per disc, yet reduces string efficiency &eta; because a longer string creates more parallel shunt paths to ground. Thus, EHV lines pair longer strings with grading rings rather than relying on disc count alone.
+            </p>
+          </article>
+
+          <article class="panel theory-card">
+            <h3>6. Conclusion</h3>
+            <p>
+              This simulation confirms that stray shunt capacitance (<em>C</em><sub>1</sub>) between insulator metal fittings and the grounded tower is the primary cause of uneven voltage grading across suspension insulator strings. Nodal KCL analysis reliably predicts both individual disc stress and overall string efficiency while preserving total string voltage (&Sigma;<em>v</em><sub>i</sub> = <em>V</em>).
+            </p>
+            <p>
+              Interactive 2D schematic visualization paired with real-time voltage distribution and cumulative potential profile graphs makes clear why the bottom conductor-end disc governs dielectric puncture and flashover limits in practical power transmission design.
+            </p>
+          </article>
+        </div>
+
+        <div class="vlab-card" style="margin-top: 16px;">
+          <div class="section-footer-nav" style="margin-top: 0; border-top: none; padding-top: 0;">
+            <button type="button" class="btn btn-secondary" data-goto-section="results-table">&larr; Previous: Results Table</button>
+            <button type="button" class="btn btn-primary" data-goto-section="verification">Next: Verification &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           9. VERIFICATION SECTION
+           ================================================================= -->
+      <section id="section-verification" class="vlab-section" aria-labelledby="heading-verification">
+        <div class="vlab-page-header">
+          <h2 id="heading-verification">Verification</h2>
+          <button type="button" id="run-tests-btn" class="btn btn-sm btn-primary">Run Verification Tests</button>
+        </div>
+
+        <div class="vlab-card">
+          <p class="lead-text">
+            Automated checks verifying closed-form analytical textbook equations, the <em>K</em> = 0 uniform distribution baseline, varying disc counts, monotonicity, and voltage conservation (&Sigma;<em>v</em><sub>i</sub> = <em>V</em>).
+          </p>
+          <div id="test-summary-banner" class="test-summary-banner">Click &ldquo;Run Verification Tests&rdquo; to execute the mathematical test suite.</div>
+          <div id="test-results-list" class="test-results-list"></div>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="academic-report">&larr; Previous: Academic Report</button>
+            <button type="button" class="btn btn-primary" data-goto-section="references">Next: References &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           10. REFERENCES SECTION
+           ================================================================= -->
+      <section id="section-references" class="vlab-section" aria-labelledby="heading-references">
+        <div class="vlab-page-header">
+          <h2 id="heading-references">References</h2>
+          <span class="vlab-pill">Textbooks &amp; Standards</span>
+        </div>
+
+        <div class="vlab-card">
+          <h3>Recommended Textbooks &amp; Engineering Literature</h3>
+          <ol class="academic-list reference-list">
+            <li>C. L. Wadhwa, <em>Electrical Power Systems</em>, 7th ed., New Age International Publishers (Chapter: Overhead Line Insulators — Potential Distribution and String Efficiency).</li>
+            <li>V. K. Mehta &amp; R. Mehta, <em>Principles of Power System</em>, S. Chand Publishing (String Efficiency, Methods of Improving String Efficiency).</li>
+            <li>J. Grainger &amp; W. Stevenson, <em>Power System Analysis</em>, McGraw-Hill Education.</li>
+            <li>B. R. Gupta, <em>Power System Analysis and Design</em>, S. Chand Publishing.</li>
+            <li>IEEE Std 1572 / IEC 60383-1, <em>Insulators for Overhead Lines with a Nominal Voltage Above 1000 V</em> (General engineering standards context).</li>
+            <li>Chart.js Documentation &amp; SVG W3C Specification — Interactive 2D Data Visualization &amp; Vector Schematics.</li>
+          </ol>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="verification">&larr; Previous: Verification</button>
+            <button type="button" class="btn btn-primary" data-goto-section="feedback">Next: Feedback &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           11. FEEDBACK SECTION
+           ================================================================= -->
+      <section id="section-feedback" class="vlab-section" aria-labelledby="heading-feedback">
+        <div class="vlab-page-header">
+          <h2 id="heading-feedback">Feedback</h2>
+          <span class="vlab-pill">Virtual Lab Evaluation</span>
+        </div>
+
+        <div class="vlab-card">
+          <p class="lead-text">
+            Share your academic feedback on the 2D schematic clarity, voltage distribution graphs, and educational content.
+          </p>
+
+          <form id="vlab-feedback-form" class="feedback-form" novalidate>
+            <div class="feedback-row">
+              <div class="form-field">
+                <label for="fb-name">Student / Faculty Name</label>
+                <input type="text" id="fb-name" placeholder="e.g., Ananya Sharma" required />
+              </div>
+              <div class="form-field">
+                <label for="fb-institution">Department / Semester</label>
+                <input type="text" id="fb-institution" placeholder="e.g., B.Tech EE, Sem VI" />
+              </div>
+            </div>
+
+            <div class="feedback-row">
+              <div class="form-field">
+                <label for="fb-sim-rating">2D Schematic &amp; Controls Clarity</label>
+                <select id="fb-sim-rating">
+                  <option value="5 - Excellent">5 - Excellent</option>
+                  <option value="4 - Very Good">4 - Very Good</option>
+                  <option value="3 - Good">3 - Good</option>
+                  <option value="2 - Fair">2 - Fair</option>
+                  <option value="1 - Needs Improvement">1 - Needs Improvement</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="fb-theory-rating">Theory &amp; Mathematical Explanation</label>
+                <select id="fb-theory-rating">
+                  <option value="5 - Excellent">5 - Excellent</option>
+                  <option value="4 - Very Good">4 - Very Good</option>
+                  <option value="3 - Good">3 - Good</option>
+                  <option value="2 - Fair">2 - Fair</option>
+                  <option value="1 - Needs Improvement">1 - Needs Improvement</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="fb-comments">Observations / Suggestions</label>
+              <textarea id="fb-comments" rows="4" placeholder="Enter your observations or suggestions about this 2D Virtual Lab experiment..." required></textarea>
+            </div>
+
+            <div class="quiz-actions">
+              <button type="submit" class="btn btn-primary">Submit Feedback</button>
+              <button type="reset" id="fb-reset-btn" class="btn btn-secondary">Clear Form</button>
+            </div>
+          </form>
+
+          <div id="feedback-status" class="feedback-status hidden" aria-live="polite"></div>
+
+          <div class="section-footer-nav">
+            <button type="button" class="btn btn-secondary" data-goto-section="references">&larr; Previous: References</button>
+            <button type="button" class="btn btn-outline" data-goto-section="aim">Return to Aim</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="vlab-footer">
+    <p>
+      Virtual Labs 2D Educational Simulation &bull; Mapping Voltage Gradient Across a String of Suspension Insulators &bull; B.Tech Electrical Engineering Mini Project
+    </p>
+  </footer>
+
+  <script src="tests.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

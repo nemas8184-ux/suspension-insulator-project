@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 340" role="img" aria-label="Lumped capacitance equivalent circuit diagram of suspension insulator string">
+  <rect width="380" height="340" fill="#f8fafc" />
+  <line x1="60" y1="24" x2="60" y2="290" stroke="#334155" stroke-width="3" />
+  <text x="16" y="18" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Tower (Ground V&#x2080; = 0)</text>
+  <line x1="48" y1="290" x2="72" y2="290" stroke="#334155" stroke-width="2.5" />
+  <line x1="52" y1="296" x2="68" y2="296" stroke="#334155" stroke-width="2" />
+  <line x1="56" y1="302" x2="64" y2="302" stroke="#334155" stroke-width="1.5" />
+
+  <line x1="60" y1="40" x2="240" y2="40" stroke="#334155" stroke-width="2.5" />
+  <circle cx="240" cy="40" r="4.5" fill="#0f172a" />
+  <text x="252" y="44" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">Node 0 (V&#x2080; = 0)</text>
+
+  <line x1="240" y1="40" x2="240" y2="70" stroke="#288ec8" stroke-width="2" />
+  <line x1="224" y1="70" x2="256" y2="70" stroke="#288ec8" stroke-width="2.5" />
+  <line x1="224" y1="79" x2="256" y2="79" stroke="#288ec8" stroke-width="2.5" />
+  <line x1="240" y1="79" x2="240" y2="110" stroke="#288ec8" stroke-width="2" />
+  <text x="264" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1b6da0">C (Disc 1: v&#x2081;)</text>
+
+  <circle cx="240" cy="110" r="4.5" fill="#0f172a" />
+  <text x="252" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">Node 1 (V&#x2081;)</text>
+  <line x1="60" y1="110" x2="135" y2="110" stroke="#f26522" stroke-width="1.8" />
+  <line x1="135" y1="98" x2="135" y2="122" stroke="#f26522" stroke-width="2.5" />
+  <line x1="144" y1="98" x2="144" y2="122" stroke="#f26522" stroke-width="2.5" />
+  <line x1="144" y1="110" x2="240" y2="110" stroke="#f26522" stroke-width="1.8" />
+  <text x="126" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#c2410c">C&#x2081; = K&#xB7;C</text>
+
+  <line x1="240" y1="110" x2="240" y2="140" stroke="#288ec8" stroke-width="2" />
+  <line x1="224" y1="140" x2="256" y2="140" stroke="#288ec8" stroke-width="2.5" />
+  <line x1="224" y1="149" x2="256" y2="149" stroke="#288ec8" stroke-width="2.5" />
+  <line x1="240" y1="149" x2="240" y2="180" stroke="#288ec8" stroke-width="2" />
+  <text x="264" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1b6da0">C (Disc 2: v&#x2082;)</text>
+
+  <circle cx="240" cy="180" r="4.5" fill="#0f172a" />
+  <text x="252" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">Node 2 (V&#x2082;)</text>
+  <line x1="60" y1="180" x2="135" y2="180" stroke="#f26522" stroke-width="1.8" />
+  <line x1="135" y1="168" x2="135" y2="192" stroke="#f26522" stroke-width="2.5" />
+  <line x1="144" y1="168" x2="144" y2="192" stroke="#f26522" stroke-width="2.5" />
+  <line x1="144" y1="180" x2="240" y2="180" stroke="#f26522" stroke-width="1.8" />
+  <text x="126" y="163" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#c2410c">C&#x2081; = K&#xB7;C</text>
+
+  <line x1="240" y1="180" x2="240" y2="200" stroke="#288ec8" stroke-width="2" stroke-dasharray="3,3" />
+  <text x="235" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#475569">&#x22EE;</text>
+  <line x1="240" y1="224" x2="240" y2="242" stroke="#288ec8" stroke-width="2" stroke-dasharray="3,3" />
+
+  <circle cx="240" cy="242" r="4.5" fill="#0f172a" />
+  <text x="252" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">Node n&#x2212;1 (V&#x2099;&#x208B;&#x2081;)</text>
+  <line x1="60" y1="242" x2="135" y2="242" stroke="#f26522" stroke-width="1.8" />
+  <line x1="135" y1="230" x2="135" y2="254" stroke="#f26522" stroke-width="2.5" />
+  <line x1="144" y1="230" x2="144" y2="254" stroke="#f26522" stroke-width="2.5" />
+  <line x1="144" y1="242" x2="240" y2="242" stroke="#f26522" stroke-width="1.8" />
+
+  <line x1="240" y1="242" x2="240" y2="268" stroke="#dc2626" stroke-width="2" />
+  <line x1="224" y1="268" x2="256" y2="268" stroke="#dc2626" stroke-width="2.5" />
+  <line x1="224" y1="277" x2="256" y2="277" stroke="#dc2626" stroke-width="2.5" />
+  <line x1="240" y1="277" x2="240" y2="306" stroke="#dc2626" stroke-width="2" />
+  <text x="264" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#b91c1c">C (Disc n: v&#x2099; max)</text>
+
+  <circle cx="240" cy="306" r="5" fill="#dc2626" />
+  <line x1="190" y1="306" x2="360" y2="306" stroke="#dc2626" stroke-width="3" />
+  <text x="242" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">HV Conductor (V&#x2099; = V)</text>
+</svg>
